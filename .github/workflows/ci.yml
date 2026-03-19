@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Discover recipes
+    runs-on: ubuntu-latest
+    outputs:
+      recipes: ${{ steps.find.outputs.recipes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find recipe directories
+        id: find
+        run: |
+          recipes=$(find . -maxdepth 2 -name "package.json" \
+            -not -path "./.github/*" \
+            -not -path "./node_modules/*" \
+            -exec dirname {} \; | sed 's|^\./||'  | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "recipes=$recipes" >> "$GITHUB_OUTPUT"
+          echo "Found recipes: $recipes"
+
+  test:
+    name: "Test: ${{ matrix.recipe }}"
+    needs: discover
+    runs-on: ubuntu-latest
+    if: ${{ needs.discover.outputs.recipes != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe: ${{ fromJson(needs.discover.outputs.recipes) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: ${{ matrix.recipe }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.recipe }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        working-directory: ${{ matrix.recipe }}
+        run: npx tsc --noEmit
+
+      - name: Validate package.json
+        working-directory: ${{ matrix.recipe }}
+        run: |
+          node -e "
+            const pkg = require('./package.json');
+            const bri = pkg.blueprintResourceItem;
+            if (!bri) {
+              console.error('ERROR: package.json missing blueprintResourceItem');
+              process.exit(1);
+            }
+            if (!bri.displayName) {
+              console.error('ERROR: blueprintResourceItem missing displayName');
+              process.exit(1);
+            }
+            if (!bri.description) {
+              console.error('ERROR: blueprintResourceItem missing description');
+              process.exit(1);
+            }
+            console.log('✓ package.json valid — ' + bri.displayName);
+          "
+
+      - name: Verify document.json exists
+        working-directory: ${{ matrix.recipe }}
+        run: |
+          if [ ! -f document.json ]; then
+            echo "ERROR: document.json test fixture is missing"
+            echo "Every recipe must include a document.json file for testing."
+            exit 1
+          fi
+          echo "✓ document.json found"
+
+      - name: Run function test
+        working-directory: ${{ matrix.recipe }}
+        run: npx sanity functions test

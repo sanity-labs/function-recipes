@@ -1,0 +1,68 @@
+name: Auto Response
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  respond:
+    name: Post helpful links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Respond based on label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = context.payload.label.name;
+            const issue = context.payload.issue;
+
+            // Don't respond to bot-created issues
+            if (issue.user.type === 'Bot') return;
+
+            const responses = {
+              'bug': [
+                'Thanks for reporting this bug! 🐛',
+                '',
+                'While we investigate, here are some things to try:',
+                '- Make sure you are on the latest version of the Sanity CLI: `npm install -g sanity@latest`',
+                '- Check the recipe README for required environment variables',
+                '- Try running `npx sanity functions test` locally to reproduce',
+                '',
+                '**Helpful links:**',
+                '- [Sanity Functions docs](https://www.sanity.io/docs/functions)',
+                '- [Sanity Community Slack](https://slack.sanity.io)',
+              ],
+              'question': [
+                'Thanks for your question! 👋',
+                '',
+                'Here are some resources that might help:',
+                '- [Sanity Functions documentation](https://www.sanity.io/docs/functions)',
+                '- [Sanity Exchange recipes](https://www.sanity.io/exchange/type=recipes/by=sanity)',
+                '- [Sanity Community Slack](https://slack.sanity.io) — great for real-time help',
+                '',
+                'A maintainer will follow up soon.',
+              ],
+              'recipe-request': [
+                'Thanks for the recipe suggestion! 🌟',
+                '',
+                'We love hearing what integrations and automations the community needs.',
+                '',
+                'While you wait, you might want to:',
+                '- Check [existing recipes](https://www.sanity.io/exchange/type=recipes/by=sanity) for something similar',
+                '- Look at the [CONTRIBUTING guide](https://github.com/sanity-labs/function-recipes/blob/main/CONTRIBUTING.md) if you would like to build it yourself',
+                '- Browse the [Sanity Functions docs](https://www.sanity.io/docs/functions) for implementation patterns',
+              ],
+            };
+
+            const lines = responses[label];
+            if (!lines) return;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: lines.join('\n'),
+            });

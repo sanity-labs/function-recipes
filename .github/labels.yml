@@ -1,0 +1,62 @@
+# Label definitions — synced by .github/workflows/sync-labels.yml
+# Run manually: gh label sync --config .github/labels.yml
+
+# Type
+- name: bug
+  color: "d73a4a"
+  description: Something isn't working
+
+- name: enhancement
+  color: "0ed5d5"
+  description: Improvement to an existing recipe
+
+- name: recipe-request
+  color: "0e8a16"
+  description: Request for a new recipe
+
+- name: question
+  color: "9b59b6"
+  description: Question about recipes or patterns
+
+- name: good first issue
+  color: "7c3aed"
+  description: Good for newcomers
+
+- name: help wanted
+  color: "14b8a6"
+  description: Extra attention is needed
+
+# Category
+- name: "category:ai"
+  color: "1d76db"
+  description: "AI/ML recipes (summaries, tagging, sentiment, alt text)"
+
+- name: "category:integration"
+  color: "1d76db"
+  description: "Third-party integrations (Algolia, Klaviyo, Slack, Telegram)"
+
+- name: "category:social"
+  color: "1d76db"
+  description: "Social media posting (Bluesky, Mastodon, cross-posting)"
+
+- name: "category:automation"
+  color: "1d76db"
+  description: "Automation recipes (changelog, redirects, formatting)"
+
+# Status
+- name: stale
+  color: "94a3b8"
+  description: No recent activity
+
+- name: needs-info
+  color: "f59e0b"
+  description: Waiting for more information
+
+# Area
+- name: "area:ci"
+  color: "e3dede"
+  description: "CI/CD and GitHub Actions"
+
+- name: "area:docs"
+  color: "e3dede"
+  description: Documentation changes

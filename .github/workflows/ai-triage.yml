@@ -1,0 +1,87 @@
+name: AI Issue Triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    name: Classify issue
+    runs-on: ubuntu-latest
+    # Only triage blank issues (not from templates which already have labels)
+    if: github.event.issue.labels[0] == null
+    steps:
+      - name: Classify with Claude
+        uses: actions/github-script@v7
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const title = issue.title;
+            const body = issue.body || '';
+
+            if (!process.env.ANTHROPIC_API_KEY) {
+              console.log('ANTHROPIC_API_KEY not set — skipping AI triage');
+              return;
+            }
+
+            const prompt = `Classify this GitHub issue for a Sanity Functions recipe repository.
+
+            Issue title: ${title}
+            Issue body: ${body}
+
+            Respond with a JSON object containing:
+            1. "type": exactly one of: "bug", "enhancement", "recipe-request", "question"
+            2. "category": exactly one of: "ai", "integration", "social", "automation", or null if unclear
+
+            Rules:
+            - "bug" = something is broken or not working as documented
+            - "enhancement" = improvement to an existing recipe
+            - "recipe-request" = request for a new recipe
+            - "question" = asking how to do something or seeking clarification
+            - Category "ai" = relates to AI/ML recipes (summaries, tagging, sentiment, alt text, brand voice, tone)
+            - Category "integration" = relates to third-party service integrations (Algolia, Klaviyo, Slack, Telegram)
+            - Category "social" = relates to social media posting (Bluesky, Mastodon, cross-posting)
+            - Category "automation" = relates to automation recipes (changelog, redirects, formatting, product mapping)
+
+            Respond ONLY with the JSON object, no other text.`;
+
+            try {
+              const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-api-key': process.env.ANTHROPIC_API_KEY,
+                  'anthropic-version': '2023-06-01',
+                },
+                body: JSON.stringify({
+                  model: 'claude-haiku-4-20250414',
+                  max_tokens: 100,
+                  messages: [{ role: 'user', content: prompt }],
+                }),
+              });
+
+              const data = await response.json();
+              const text = data.content?.[0]?.text || '';
+              const classification = JSON.parse(text);
+
+              const labels = [];
+              if (classification.type) labels.push(classification.type);
+              if (classification.category) labels.push(`category:${classification.category}`);
+
+              if (labels.length > 0) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  labels,
+                });
+                console.log(`Applied labels: ${labels.join(', ')}`);
+              }
+            } catch (error) {
+              console.log(`AI triage failed (non-blocking): ${error.message}`);
+            }

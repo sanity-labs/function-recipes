@@ -1,0 +1,54 @@
+name: "🌟 Recipe Request"
+description: Suggest a new function recipe
+labels: ["recipe-request"]
+body:
+  - type: input
+    id: integration
+    attributes:
+      label: Integration / Service
+      description: What service or integration is this recipe for?
+      placeholder: e.g., Stripe, OpenAI, Twilio, Shopify
+    validations:
+      required: true
+
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Use Case / Motivation
+      description: What problem would this recipe solve? Why is it useful?
+      placeholder: |
+        When a product document is published, I want to automatically...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: What category does this recipe fall into?
+      options:
+        - "AI"
+        - "Integration"
+        - "Social"
+        - "Automation"
+        - "Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed Approach
+      description: "(Optional) How would you implement this? Any APIs or libraries to use?"
+      placeholder: |
+        Use the Stripe API to sync product data...
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: "(Optional) Links to relevant docs, APIs, or examples."
+    validations:
+      required: false

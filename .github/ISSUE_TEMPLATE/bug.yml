@@ -1,0 +1,83 @@
+name: "🐛 Bug Report"
+description: Report a bug in an existing recipe
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: recipe
+    attributes:
+      label: Recipe
+      description: Which recipe is affected?
+      options:
+        - "auto-summary"
+        - "auto-tag"
+        - "brand-voice-validator"
+        - "capture-tone-of-voice"
+        - "media-library-auto-alt-text"
+        - "sentiment-analysis"
+        - "algolia-document-sync"
+        - "klaviyo-campaign-create"
+        - "klaviyo-campaign-send"
+        - "slack-notify"
+        - "telegram-notify"
+        - "bluesky-post"
+        - "mastodon-post"
+        - "social-media-crosspost"
+        - "auto-changelog"
+        - "auto-redirect"
+        - "first-published"
+        - "prettier-format-code"
+        - "product-mapping"
+        - "stale-products-analysis"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear description of the bug.
+      placeholder: What happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce this?
+      placeholder: |
+        1. Add the recipe with npx sanity functions add --example <name>
+        2. Configure environment variables
+        3. Run npx sanity functions test
+        4. See error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Any relevant environment details.
+      placeholder: |
+        - Node.js version:
+        - Sanity CLI version:
+        - OS:
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Output
+      description: Paste any relevant logs or error messages.
+      render: shell
+    validations:
+      required: false

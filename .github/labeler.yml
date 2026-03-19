@@ -1,0 +1,92 @@
+# Auto-label PRs based on changed paths
+# Used by .github/workflows/auto-label.yml
+
+"recipe:auto-summary":
+  - changed-files:
+      - any-glob-to-any-file: "auto-summary/**"
+
+"recipe:auto-tag":
+  - changed-files:
+      - any-glob-to-any-file: "auto-tag/**"
+
+"recipe:brand-voice-validator":
+  - changed-files:
+      - any-glob-to-any-file: "brand-voice-validator/**"
+
+"recipe:capture-tone-of-voice":
+  - changed-files:
+      - any-glob-to-any-file: "capture-tone-of-voice/**"
+
+"recipe:media-library-auto-alt-text":
+  - changed-files:
+      - any-glob-to-any-file: "media-library-auto-alt-text/**"
+
+"recipe:sentiment-analysis":
+  - changed-files:
+      - any-glob-to-any-file: "sentiment-analysis/**"
+
+"recipe:algolia-document-sync":
+  - changed-files:
+      - any-glob-to-any-file: "algolia-document-sync/**"
+
+"recipe:klaviyo-campaign-create":
+  - changed-files:
+      - any-glob-to-any-file: "klaviyo-campaign-create/**"
+
+"recipe:klaviyo-campaign-send":
+  - changed-files:
+      - any-glob-to-any-file: "klaviyo-campaign-send/**"
+
+"recipe:slack-notify":
+  - changed-files:
+      - any-glob-to-any-file: "slack-notify/**"
+
+"recipe:telegram-notify":
+  - changed-files:
+      - any-glob-to-any-file: "telegram-notify/**"
+
+"recipe:bluesky-post":
+  - changed-files:
+      - any-glob-to-any-file: "bluesky-post/**"
+
+"recipe:mastodon-post":
+  - changed-files:
+      - any-glob-to-any-file: "mastodon-post/**"
+
+"recipe:social-media-crosspost":
+  - changed-files:
+      - any-glob-to-any-file: "social-media-crosspost/**"
+
+"recipe:auto-changelog":
+  - changed-files:
+      - any-glob-to-any-file: "auto-changelog/**"
+
+"recipe:auto-redirect":
+  - changed-files:
+      - any-glob-to-any-file: "auto-redirect/**"
+
+"recipe:first-published":
+  - changed-files:
+      - any-glob-to-any-file: "first-published/**"
+
+"recipe:prettier-format-code":
+  - changed-files:
+      - any-glob-to-any-file: "prettier-format-code/**"
+
+"recipe:product-mapping":
+  - changed-files:
+      - any-glob-to-any-file: "product-mapping/**"
+
+"recipe:stale-products-analysis":
+  - changed-files:
+      - any-glob-to-any-file: "stale-products-analysis/**"
+
+"area:ci":
+  - changed-files:
+      - any-glob-to-any-file: ".github/**"
+
+"area:docs":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.md"
+          - "CONTRIBUTING.md"

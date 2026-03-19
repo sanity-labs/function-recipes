@@ -1,0 +1,35 @@
+name: "❓ Question"
+description: Ask a question about recipes or patterns
+labels: ["question"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: What area does your question relate to?
+      options:
+        - "AI"
+        - "Integration"
+        - "Social"
+        - "Automation"
+        - "General"
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like to know?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: "(Optional) Any additional context that might help us answer your question."
+      placeholder: |
+        I'm trying to build a recipe that...
+    validations:
+      required: false
