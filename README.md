@@ -1,10 +1,14 @@
 # Sanity Function Recipes
 
-Production-ready function recipes for [Sanity Functions](https://www.sanity.io/docs/functions) — add AI, automation, integrations, and social posting to your Sanity project in one command.
+[Sanity Functions](https://www.sanity.io/docs/functions) let you run server-side code in response to document changes — no infrastructure to manage. This repo is a collection of ready-to-use recipes that you can add to your project and customize: AI-powered content enrichment, third-party integrations, social media automation, and more.
+
+Add a recipe to your project in one command:
 
 ```sh
 npx sanity functions add --example <recipe-name>
 ```
+
+Each recipe includes a function handler, blueprint configuration, and a README with setup instructions. Browse the categories below or check out the [Sanity Exchange](https://www.sanity.io/exchange/type=recipes/by=sanity) for a visual overview.
 
 ## Recipes
 
