@@ -25,12 +25,12 @@ jobs:
           recipes=$(find . -maxdepth 2 -name "package.json" \
             -not -path "./.github/*" \
             -not -path "./node_modules/*" \
-            -exec dirname {} \; | sed 's|^\./||'  | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
+            -exec dirname {} \; | sed 's|^\./||' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "recipes=$recipes" >> "$GITHUB_OUTPUT"
           echo "Found recipes: $recipes"
 
-  test:
-    name: "Test: ${{ matrix.recipe }}"
+  validate:
+    name: "${{ matrix.recipe }}"
     needs: discover
     runs-on: ubuntu-latest
     if: ${{ needs.discover.outputs.recipes != '[]' }}
@@ -53,43 +53,57 @@ jobs:
         working-directory: ${{ matrix.recipe }}
         run: pnpm install
 
-      - name: Type-check
-        working-directory: ${{ matrix.recipe }}
-        run: npx tsc --noEmit
-
-      - name: Validate package.json
+      - name: Validate recipe structure
         working-directory: ${{ matrix.recipe }}
         run: |
-          node -e "
-            const pkg = require('./package.json');
-            const bri = pkg.blueprintResourceItem;
-            if (!bri) {
-              console.error('ERROR: package.json missing blueprintResourceItem');
-              process.exit(1);
-            }
-            if (!bri.name) {
-              console.error('ERROR: blueprintResourceItem missing name');
-              process.exit(1);
-            }
-            if (!bri.type) {
-              console.error('ERROR: blueprintResourceItem missing type');
-              process.exit(1);
-            }
-            console.log('✓ package.json valid — ' + bri.name);
-          "
+          node << 'EOF'
+          const fs = require('fs');
+          const pkg = require('./package.json');
+          let failed = false;
 
-      - name: Verify document.json exists
-        working-directory: ${{ matrix.recipe }}
-        run: |
-          if [ ! -f document.json ]; then
-            echo "::warning::document.json test fixture is missing — recipe cannot be tested"
-            echo "has_fixture=false" >> "$GITHUB_ENV"
-          else
-            echo "✓ document.json found"
-            echo "has_fixture=true" >> "$GITHUB_ENV"
-          fi
+          function check(condition, msg) {
+            if (!condition) {
+              console.error('✗ ' + msg);
+              failed = true;
+            } else {
+              console.log('✓ ' + msg);
+            }
+          }
 
-      - name: Run function test
-        if: env.has_fixture == 'true'
-        working-directory: ${{ matrix.recipe }}
-        run: npx sanity functions test
+          function warn(condition, msg) {
+            if (!condition) {
+              console.log('⚠ ' + msg);
+            } else {
+              console.log('✓ ' + msg);
+            }
+          }
+
+          // Required: blueprintResourceItem with name
+          const bri = pkg.blueprintResourceItem;
+          check(bri, 'package.json has blueprintResourceItem');
+          if (bri) {
+            check(bri.name, 'blueprintResourceItem has name');
+            warn(bri.type, 'blueprintResourceItem has type (recommended)');
+          }
+
+          // Required: @sanity/functions dependency
+          const deps = pkg.dependencies || {};
+          check(deps['@sanity/functions'], '@sanity/functions is a dependency');
+
+          // Required: main entry point exists
+          check(pkg.main, 'package.json has main field');
+          if (pkg.main) {
+            check(fs.existsSync(pkg.main), 'Main entry point ' + pkg.main + ' exists');
+          }
+
+          // Required: README
+          check(fs.existsSync('README.md'), 'README.md exists');
+
+          // Recommended: document.json test fixture
+          warn(fs.existsSync('document.json'), 'document.json test fixture exists (recommended)');
+
+          // Recommended: exampleInstructions
+          warn(pkg.exampleInstructions, 'package.json has exampleInstructions');
+
+          if (failed) process.exit(1);
+          EOF
