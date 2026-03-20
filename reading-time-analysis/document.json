@@ -1,0 +1,29 @@
+{
+  "_type": "page",
+  "_id": "test-page-reading-time-1",
+  "title": "Developer Platform Overview",
+  "modules": [
+    {
+      "_type": "hero",
+      "_key": "hero-1",
+      "heading": "Build faster with our platform",
+      "subheading": "APIs, SDKs, and governance for modern teams."
+    },
+    {
+      "_type": "richText",
+      "_key": "richtext-1",
+      "content": [
+        {
+          "_type": "block",
+          "style": "normal",
+          "children": [
+            {
+              "_type": "span",
+              "text": "This page introduces key capabilities, implementation patterns, and rollout guidance."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

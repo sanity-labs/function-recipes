@@ -1,0 +1,25 @@
+{
+  "name": "reading-time-analysis",
+  "type": "module",
+  "main": "index.ts",
+  "dependencies": {
+    "@sanity/client": "^7.17.0",
+    "@sanity/functions": "^1.0.3"
+  },
+  "blueprintResourceItem": {
+    "type": "sanity.function.document",
+    "name": "reading-time-analysis",
+    "src": "./functions/reading-time-analysis",
+    "memory": 2,
+    "timeout": 30,
+    "event": {
+      "on": [
+        "create",
+        "update"
+      ],
+      "filter": "_type == 'page' && (delta::changedAny(modules) || (delta::operation() == 'create' && defined(modules)))",
+      "projection": "{_id}"
+    }
+  },
+  "exampleInstructions": "Add this resource to your Blueprint config's resources array. Go to README.md for more details."
+}
